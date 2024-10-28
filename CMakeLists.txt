@@ -70,11 +70,11 @@ foreach(python ${${PROJECT_NAME}_PYTHON_FILES})
   python_install_on_site(${PY_NAME} ${python})
 endforeach(python ${${PROJECT_NAME}_PYTHON_FILES})
 
-set(${PROJECT_NAME}_SLIDERS_PYTHON_FILES foo.py tk_robot_sliders.py
-                                         tk_sliders_manager.py util_frames.py)
-foreach(python ${${PROJECT_NAME}_SLIDERS_PYTHON_FILES})
-  python_install_on_site(${PY_NAME} sliders/${python})
-endforeach(python ${${PROJECT_NAME}_SLIDERS_PYTHON_FILES})
+  set(${PROJECT_NAME}_SLIDERS_PYTHON_FILES slider_generation.py tk_robot_sliders.py
+                                           tk_sliders_manager.py util_frames.py)
+  foreach(python ${${PROJECT_NAME}_SLIDERS_PYTHON_FILES})
+    python_install_on_site(${PY_NAME} sliders/${python})
+  endforeach(python ${${PROJECT_NAME}_SLIDERS_PYTHON_FILES})
 
 if(NOT BUILD_STANDALONE_PYTHON_INTERFACE)
   add_library(${PROJECT_NAME} INTERFACE)
