@@ -3,7 +3,6 @@ from functools import partial
 
 import numpy as np
 import pinocchio as pin
-from functools import partial
 from toolbox_parallel_robots.mounting import closedLoopMountProximal
 
 
@@ -56,15 +55,27 @@ class SlidersFrame:
                     if abs(dq[id_dq]) > 1e-3:
                         id_joint_parent = self.rmodel.parents[id_joint]
                         rotate = pin.SE3.Identity()
-                        rotate.rotation = pin.utils.rotate('z', dq[id_dq])
+                        rotate.rotation = pin.utils.rotate("z", dq[id_dq])
                         joint_placement = self.rmodel.jointPlacements[id_joint] * rotate
                         constraint = pin.RigidConstraintModel(
-                            pin.ContactType.CONTACT_6D, self.rmodel, id_joint_parent, joint_placement, id_joint, pin.SE3.Identity(), pin.ReferenceFrame.LOCAL)
+                            pin.ContactType.CONTACT_6D,
+                            self.rmodel,
+                            id_joint_parent,
+                            joint_placement,
+                            id_joint,
+                            pin.SE3.Identity(),
+                            pin.ReferenceFrame.LOCAL,
+                        )
                         local_constraint.append(constraint)
 
             local_constraint_data = [c.createData() for c in local_constraint]
-            q = closedLoopMountProximal(self.rmodel, self.rdata, self.cmodel +
-                                        local_constraint, self.cdata+local_constraint_data, q_prec=self.old_q)
+            q = closedLoopMountProximal(
+                self.rmodel,
+                self.rdata,
+                self.cmodel + local_constraint,
+                self.cdata + local_constraint_data,
+                q_prec=self.old_q,
+            )
 
             q[:7] = nq[:7]
         self.old_q = q
@@ -88,7 +99,6 @@ class SlidersFrame:
             if j == 0:
                 continue
             for iv in range(self.rmodel.joints[j].nv):
-
                 var = tk.DoubleVar(value=0)
                 self.slider_vars.append(var)
 
@@ -98,7 +108,8 @@ class SlidersFrame:
                         highlightbackground=(
                             "blue"
                             if self.rmodel.joints[j].idx_q in self.mot_ids_q
-                            else "black"),
+                            else "black"
+                        ),
                         highlightthickness=1,
                     )
                     row = iq // self.NROW
