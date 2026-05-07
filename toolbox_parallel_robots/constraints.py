@@ -10,7 +10,7 @@ import numpy as np
 import pinocchio as pin
 
 
-## Constraints residuals
+# Constraints residuals
 def constraintResidual6d(model, data, cmodel, cdata, q, recompute=True, pinspace=pin):
     """
     Compute the residual of a 6D contact constraint.
@@ -27,7 +27,7 @@ def constraintResidual6d(model, data, cmodel, cdata, q, recompute=True, pinspace
     Returns:
         numpy.ndarray: The residual of the 6D contact constraint.
     """
-    assert cmodel.type == pin.ContactType.CONTACT_6D
+    assert cmodel.shortname() == "FrameAnchorConstraintModel"
     if recompute:
         pinspace.forwardKinematics(model, data, q)
     oMc1 = data.oMi[cmodel.joint1_id] * pinspace.SE3(cmodel.joint1_placement)
@@ -53,7 +53,7 @@ def constraintResidual3d(
     Returns:
         The residual of the 3D constraint.
     """
-    assert cmodel.type == pin.ContactType.CONTACT_3D
+    assert cmodel.shortname() == "PointAnchorConstraintModel"
     if recompute:
         pinspace.forwardKinematics(model, data, q)
     oMc1 = data.oMi[cmodel.joint1_id] * pinspace.SE3(cmodel.joint1_placement)
@@ -82,12 +82,13 @@ def constraintResidual(
     Raises:
         NotImplementedError: If the constraint type is not implemented.
     """
-    if cmodel.type == pin.ContactType.CONTACT_6D:
+    if cmodel.shortname() == "FrameAnchorConstraintModel":
         return constraintResidual6d(model, data, cmodel, cdata, q, recompute, pinspace)
-    elif cmodel.type == pin.ContactType.CONTACT_3D:
+    elif cmodel.shortname() == "PointAnchorConstraintModel":
         return constraintResidual3d(model, data, cmodel, cdata, q, recompute, pinspace)
     else:
-        raise NotImplementedError("Only 6D and 3D constraints are implemented for now")
+        raise NotImplementedError(
+            "Only 6D and 3D constraints are implemented for now")
 
 
 def constraintsResidual(
@@ -118,7 +119,8 @@ def constraintsResidual(
     """
     res = []
     for cm, cd in zip(cmodels, cdatas):
-        res.append(constraintResidual(model, data, cm, cd, q, recompute, pinspace))
+        res.append(constraintResidual(
+            model, data, cm, cd, q, recompute, pinspace))
     if pinspace is pin:
         return np.concatenate(res)
     else:

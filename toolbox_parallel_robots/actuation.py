@@ -6,6 +6,7 @@ This module provides tools to merge and split configuration into actuated and no
 It also contains tools to freeze joints from a model.
 """
 
+import casadi
 import numpy as np
 import pinocchio as pin
 
@@ -74,6 +75,25 @@ def vfree(actuation_model, v):
     return v[mask]
 
 
+def _assign(target, idxs, value):
+    """helper to write values into v at integer index or iterable of indices"""
+    if hasattr(idxs, "__iter__") and not isinstance(idxs, (str, bytes)):
+        # value may be scalar or vector-like
+        for k, ii in enumerate(idxs):
+            if hasattr(value, "shape") and getattr(value, "shape", None) is not None and len(value) > k:
+                target[ii] = value[k]
+            else:
+                target[ii] = value
+    else:
+        target[idxs] = value
+
+
+def _is_sx(x):
+    """pick casadi matrix type consistent with inputs"""
+    import casadi as ca
+    return isinstance(x, ca.SX) or getattr(x, "__class__", None).__name__ == "SX"
+
+
 def mergeq(model, actuation_model, q_mot, q_free):
     """
     Concatenate q_mot and q_free to make a configuration vector q that corresponds to the robot structure.
@@ -96,14 +116,14 @@ def mergeq(model, actuation_model, q_mot, q_free):
         for q_i, free_ids_q in zip(q_free, actuation_model.free_ids_q):
             q[free_ids_q] = q_i
     else:
-        import casadi
+        import casadi as ca
+        cas_type = ca.SX if _is_sx(q_mot) or _is_sx(q_free) else ca.MX
+        q = cas_type.zeros(model.nq, 1)
 
-        q = casadi.MX.zeros(model.nq)
-        for q_i, mot_ids_q in enumerate(actuation_model.mot_ids_q):
-            q[mot_ids_q] = q_mot[q_i]
-
-        for q_i, free_ids_q in enumerate(actuation_model.free_ids_q):
-            q[free_ids_q] = q_free[q_i]
+        for qi, mot_ids_q in enumerate(actuation_model.mot_ids_q):
+            _assign(q, mot_ids_q, q_mot[qi])
+        for qi, free_ids_q in enumerate(actuation_model.free_ids_q):
+            _assign(q, free_ids_q, q_free[qi])
     return q
 
 
@@ -129,12 +149,12 @@ def mergev(model, actuation_model, v_mot, v_free):
         for v_i, free_ids_v in zip(v_free, actuation_model.free_ids_v):
             v[free_ids_v] = v_i
     else:
-        import casadi
+        import casadi as ca
+        cas_type = ca.SX if _is_sx(v_mot) or _is_sx(v_free) else ca.MX
+        v = cas_type.zeros(model.nv, 1)
 
-        v = casadi.MX.zeros(model.nv)
-        for v_i, mot_ids_v in enumerate(actuation_model.mot_ids_v):
-            v[mot_ids_v] = v_mot[v_i]
-
-        for v_i, free_ids_v in enumerate(actuation_model.free_ids_v):
-            v[free_ids_v] = v_free[v_i]
+        for vi, mot_ids_v in enumerate(actuation_model.mot_ids_v):
+            _assign(v, mot_ids_v, v_mot[vi])
+        for vi, free_ids_v in enumerate(actuation_model.free_ids_v):
+            _assign(v, free_ids_v, v_free[vi])
     return v

@@ -46,7 +46,7 @@ class ActuationData:
 
         # Count total size of constraints
         for c in constraints_models:
-            nc += c.size()
+            nc += c.residualSize()
 
         # Initialize matrices and arrays
         self.Smot = np.zeros((nv, nv_mot))
@@ -66,6 +66,7 @@ class ActuationData:
 
         # selection matrix for actuated parallel robot
         self.Smot[:, :] = 0
+        print(Lidmot, range(nv_mot))
         self.Smot[Lidmot, range(nv_mot)] = 1
         self.Sfree[:, :] = 0
         self.Sfree[free_ids_v, range(nv_free)] = 1
